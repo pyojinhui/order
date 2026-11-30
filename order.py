@@ -444,20 +444,37 @@ with center_col:
                * 알파벳 s / single / 싱글 표기 -> 0.8mm 니들 적용 (품목코드: "OAA-2109(1)", 품목명: "교체용니들 0.8")
                * 알파벳 d / double / 더블 표기 -> 1.0mm 니들 적용 (품목코드: "OAA-2110(1)", 품목명: "교체용니들 1.0")
 
-               [INNER BODY와 모발이식장치 구분 규칙]
 
-              - INNER BODY와 모발이식장치는 규격 숫자(0.6~1.2)가 동일하더라도 서로 완전히 다른 품목입니다.
-              - 숫자만 보고 품목을 판단하거나 매핑하지 마세요.
-              - 주문 원문에 "INNER BODY", "INNERBODY", "이너바디"가 명시되어 있으면 반드시 INNER_BODY_MAP을 사용하세요.
-              - 단, 주문 원문에 "STAFF" 또는 "staff(봉)"이 포함된 경우에는 아래의 STAFF 구분 규칙을 최우선 적용합니다.
-              - STAFF 품목에 "[바늘(식모기)]"가 함께 표시되어도 DEVICE_MAP을 사용하지 않습니다.
-              - STAFF 또는 staff(봉)이 포함되지 않은 주문에만 "식모기", "모발이식장치", "장치", "본체"를 근거로 DEVICE_MAP을 적용합니다.
-              - 예:
-              - "INNER BODY 0.8" → OHA-2065A / INNER BODY(0.8)
-              - "이너바디 0.8" → OHA-2065A / INNER BODY(0.8)
-              - "식모기 0.8" → OAA-2190(1) / 모발이식장치 0.8
-              - "모발이식장치 0.8" → OAA-2190(1) / 모발이식장치 0.8
-              - "0.8"처럼 규격 숫자만 단독으로 있는 경우에는 임의로 INNER BODY 또는 모발이식장치로 판단하지 마세요.
+[INNER BODY와 모발이식장치 구분 규칙 - 수정]
+
+1. 주문 원문에 "INNER BODY", "INNERBODY", "이너바디"가
+   명시되어 있으면 INNER_BODY_MAP을 적용합니다.
+
+2. "식모기"와 "이너바디"가 동시에 등장하는 경우,
+   이너바디가 별도의 규격을 명시하지 않았다면
+   가장 가까운 식모기 규격을 이너바디에도 적용합니다.
+
+3. 예: "0.9 식모기 이너바디 5개"
+   → INNER_BODY_MAP의 0.9로 변환합니다.
+   → 식모기와 이너바디가 함께 적혀 있어도
+     식모기 품목으로 변환하지 않습니다.
+
+4. 예: "식모기 0.9 5개 이너바디 5개"
+   → DEVICE_MAP 0.9 / INNER_BODY_MAP 0.9
+   → 각각 별도 품목 및 수량으로 변환합니다.
+
+5. 이너바디에 별도 규격이 명시되어 있다면
+   식모기 규격을 그대로 적용하지 않고
+   이너바디에 명시된 규격을 우선 적용합니다.
+
+6. 단, 주문 원문에 이너바디 관련 키워드가 없는 경우에는
+   절대로 INNER_BODY_MAP을 적용하지 않습니다.
+   "식모기", "모발이식장치", "장치", "본체"만 명시된 주문은
+   기존 DEVICE_MAP을 그대로 적용합니다.
+
+7. STAFF 또는 staff(봉)이 포함된 경우에는
+   기존 STAFF 구분 규칙을 최우선 적용합니다.
+
 
 
                 [STAFF 구분 규칙]
@@ -495,6 +512,7 @@ with center_col:
                - 식모기_1.0 -> 품목코드: "OAA-2191(1)", 품목명: "모발이식장치 1.0"
                - 식모기_1.1 -> 품목코드: "OAA-2195(1)", 품목명: "모발이식장치 1.1"
                - 식모기_1.2 -> 품목코드: "OAA-2192(1)", 품목명: "모발이식장치 1.2"
+               
 
                             [교체용니들 / 모발이식장치 특수모델 규칙]
 
@@ -560,6 +578,21 @@ with center_col:
              - "식모기" 또는 "모발이식장치"는 모발이식장치 품목으로 인식합니다.
              - "식모기니들"과 "식모기"는 서로 다른 품목이므로 혼동하지 마세요.
              - 새로운 품목명이 등장하면 그 이후부터는 새 품목의 규칙을 적용합니다.
+
+             - 위 규칙은 식모기니들뿐 아니라 크라운, 세레티드, 라운드, 트럼펫 등
+               모든 펀치 라인과 품목 유형에도 동일하게 적용합니다.
+
+             - 예:
+               "크라운 1.0 70개
+                1.1 50개"
+
+               위 주문은 다음과 같이 각각 독립된 품목으로 파싱합니다.
+               1. 크라운 1.0 70개
+               2. 크라운 1.1 50개
+
+             - 두 번째 줄에 품목명이 반복되지 않아도 앞선 줄의 품목 유형과 라인을 이어받습니다.
+             - 규격과 수량은 각 줄에 적힌 값을 개별 적용합니다.
+             - 새로운 품목 유형 또는 펀치 라인이 등장하면 그때부터 새 유형을 적용합니다.
 
             [수량 환산 규칙]
             - 교체용니들: 1박스 = 20개
@@ -856,7 +889,18 @@ with center_col:
 - 박스 수량을 계산할 때 1박스당 20줄 기준을 적용하되, 박스 단위로 입력된 주문의 최종 표시값은 박스 단위로 유지합니다.
 - 기존의 다른 품목 변환 규칙, 거래처별 매핑 규칙 및 수량 처리 로직은 변경하지 않습니다.
 
+[반복 주문 및 추가 주문 합산 규칙]
 
+- 하나의 입력 메시지에 여러 개의 주문 메시지가 포함된 경우
+  모든 주문 내용을 개별적으로 확인합니다.
+- 동일한 품목명과 규격이 여러 번 등장하더라도
+  이전 주문을 임의로 제외하거나 최신 주문으로 대체하지 않습니다.
+- 별도의 취소, 정정, 기존 주문 대체 등의 표현이 없다면
+  각 주문은 모두 유효한 추가 주문으로 간주합니다.
+- 동일 거래처의 동일 품목코드 주문은 수량을 합산하여
+  최종 결과에 하나의 항목으로 출력합니다.
+- 서로 다른 규격이나 품목코드는 합산하지 않습니다.
+- 취소 또는 정정이 명시된 경우에만 해당 내용을 반영합니다.
             [주의사항]
             - '0,7'과 같이 쉼표가 들어간 소수점은 '0.7'로 자동 교정하세요.
             - 한 줄에 여러 품목이 언급된 경우 각각 독립된 항목으로 분리하세요.
@@ -998,8 +1042,15 @@ with center_col:
 
                             lower_text = f"{item_name} {original_text}".lower()
 
+                            is_inner_body = (
+                                "이너바디" in lower_text
+                                or "inner body" in lower_text
+                                or "innerbody" in lower_text
+                            )
+
                             is_implanter = (
                                 not is_needle
+                                and not is_inner_body
                                 and (
                                     "모발이식장치" in item_name
                                     or (
@@ -1010,6 +1061,8 @@ with center_col:
                                     or "implanter" in lower_text
                                 )
                             )
+
+                            
 
                             if not is_needle and not is_implanter:
                                 continue
@@ -1217,7 +1270,61 @@ with center_col:
                                 ):
                                     row["item_code"] = "HFUE-SL-100"
                                     row["item_name"] = "세레티드 펀치 1.00"
+                        # ====================================================
+                        # 동일 거래처 + 동일 품목코드 수량 합산
+                        # ====================================================
+                        aggregated = {}
 
+                        for row in parsed_result:
+                            hospital = str(row.get("hospital", "")).strip()
+                            item_code = str(row.get("item_code", "")).strip()
+                            item_name = str(row.get("item_name", "")).strip()
+                            qty_text = str(row.get("qty", "")).strip()
+
+                            # 수량과 단위 추출
+                            qty_match = re.search(
+                                r"([\d,]+)\s*(박스|box|개|ea|줄)",
+                                qty_text,
+                                re.IGNORECASE
+                            )
+
+                            # 수량이나 품목코드가 불명확하면 합산하지 않고 유지
+                            if not item_code or not qty_match:
+                                key = ("single", len(aggregated))
+                                aggregated[key] = row.copy()
+                                continue
+
+                            qty = int(qty_match.group(1).replace(",", ""))
+                            unit = qty_match.group(2).lower()
+
+                            # 거래처, 품목코드, 단위가 모두 같은 항목끼리 합산
+                            key = (hospital, item_code, unit)
+
+                            if key not in aggregated:
+                                aggregated[key] = row.copy()
+                                aggregated[key]["qty"] = f"{qty}{qty_match.group(2)}"
+                            else:
+                                prev_qty = int(
+                                    re.search(
+                                        r"[\d,]+",
+                                        str(aggregated[key]["qty"])
+                                    ).group().replace(",", "")
+                                )
+
+                                aggregated[key]["qty"] = (
+                                    f"{prev_qty + qty}{qty_match.group(2)}"
+                                )
+
+                                # 원문은 합쳐서 보존
+                                prev_original = str(
+                                    aggregated[key].get("original", "")
+                                )
+                                if row.get("original") and row["original"] not in prev_original:
+                                    aggregated[key]["original"] = (
+                                        prev_original + " / " + row["original"]
+                                    )
+
+                        parsed_result = list(aggregated.values())
                         st.session_state["raw_parsed_data"] = parsed_result
 
                     else:
