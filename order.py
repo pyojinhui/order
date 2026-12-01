@@ -977,7 +977,33 @@ with center_col:
                         clean_json = raw_result[start_idx : end_idx + 1]
 
                         parsed_result = json.loads(clean_json)
-                      
+
+                        
+                        # ====================================================
+                        # HFUE-SS 규격 보정: 두 자리 규격을 세 자리로 변환
+                        # ====================================================
+                        for row in parsed_result:
+                            original_text = str(row.get("original", ""))
+                            item_code = str(row.get("item_code", ""))
+
+                            ss_match = re.search(
+                                r"(?<![A-Z0-9])HFUE-SS-(\d{2,3})(?!\d)",
+                                f"{original_text} {item_code}",
+                                re.IGNORECASE
+                            )
+
+                            if ss_match:
+                                size_code = ss_match.group(1)
+
+                                # 두 자리면 뒤에 0 추가
+                                if len(size_code) == 2:
+                                    size_code += "0"
+
+                                size = int(size_code) / 100
+
+                                row["item_code"] = f"HFUE-SS-{size_code}"
+                                row["item_name"] = f"세레티드 숏 펀치 {size:.2f}"
+
                        
                         # ====================================================
                         # 교체용니들 / 모발이식장치 품목명 및 코드 강제 매핑
